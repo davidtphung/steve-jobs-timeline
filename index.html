@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>If Steve Jobs Were Alive Today — What Would He Build?</title>
+<meta name="description" content="An interactive timeline exploring Steve Jobs' life, inventions, and legacy — from 1955 to 2011 and beyond into speculative future territory.">
+<meta property="og:title" content="If Steve Jobs Were Alive Today">
+<meta property="og:description" content="An interactive journey through Steve Jobs' revolutionary impact on technology and design.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ========================================
+   CSS Custom Properties
+   ======================================== */
+:root {
+  --color-bg-primary: #0A0A0A;
+  --color-bg-secondary: #1A1A1A;
+  --color-bg-tertiary: #2A2A2A;
+  --color-text-primary: #F5F5F7;
+  --color-text-secondary: #86868B;
+  --color-text-tertiary: #6E6E73;
+  --color-accent: #0071E3;
+  --color-accent-hover: #0077ED;
+  --color-era-beginning: #D4A373;
+  --color-era-gap: #8B8B8B;
+  --color-era-renaissance: #48CAE4;
+  --color-era-revolution: #FF6B6B;
+  --color-era-legacy: rgba(255,255,255,0.3);
+  --color-era-imagination: #9B72CF;
+  --color-glass-bg: rgba(255,255,255,0.05);
+  --color-glass-border: rgba(255,255,255,0.1);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 48px;
+  --space-2xl: 80px;
+  --space-3xl: 120px;
+  --space-4xl: 160px;
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --content-max-width: 980px;
+  --timeline-width: 2px;
+  --card-max-width: 420px;
+  --nav-height: 48px;
+}
+
+/* ========================================
+   Reset & Base
+   ======================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { font-family: var(--font-family); background: var(--color-bg-primary); color: var(--color-text-primary); font-size: 17px; line-height: 1.6; overflow-x: hidden; }
+::selection { background: var(--color-accent); color: #fff; }
+a { color: var(--color-accent); text-decoration: none; transition: color 0.2s var(--ease-out); }
+a:hover { color: var(--color-accent-hover); }
+img { max-width: 100%; display: block; }
+
+/* ========================================
+   Scroll Progress Bar
+   ======================================== */
+.scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 2px; background: var(--color-accent); z-index: 10001; transition: width 0.1s linear; }
+
+/* ========================================
+   Navigation
+   ======================================== */
+.nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height); background: rgba(10,10,10,0.8); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-bottom: 1px solid var(--color-glass-border); z-index: 10000; opacity: 0; transform: translateY(-100%); transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out); display: flex; align-items: center; justify-content: center; }
+.nav.visible { opacity: 1; transform: translateY(0); }
+.nav-inner { max-width: var(--content-max-width); width: 100%; padding: 0 var(--space-lg); display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { font-size: 14px; font-weight: 600; color: var(--color-text-primary); letter-spacing: -0.01em; white-space: nowrap; }
+.nav-links { display: flex; gap: var(--space-lg); list-style: none; }
+.nav-links a { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.01em; position: relative; padding: 4px 0; transition: color 0.3s var(--ease-out); }
+.nav-links a::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1.5px; background: var(--color-accent); transition: width 0.3s var(--ease-out); }
+.nav-links a:hover, .nav-links a.active { color: var(--color-text-primary); }
+.nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+/* ========================================
+   Hero Section
+   ======================================== */
+.hero { position: relative; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.hero-canvas { position: absolute; inset: 0; z-index: 0; }
+.hero-content { position: relative; z-index: 1; text-align: center; padding: 0 var(--space-lg); }
+.hero-title { font-size: clamp(36px, 7vw, 72px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; opacity: 0; animation: heroFadeIn 1.2s var(--ease-out) 0.3s forwards; }
+.hero-subtitle { font-size: clamp(18px, 3vw, 28px); font-weight: 300; color: var(--color-text-secondary); letter-spacing: -0.01em; line-height: 1.3; margin-top: var(--space-lg); opacity: 0; transform: translateY(20px); animation: heroSlideUp 1s var(--ease-out) 1s forwards; }
+.hero-line { width: 40px; height: 1px; background: var(--color-accent); margin: var(--space-xl) auto 0; opacity: 0; animation: heroFadeIn 0.8s var(--ease-out) 1.6s forwards; }
+@keyframes heroFadeIn { to { opacity: 1; } }
+@keyframes heroSlideUp { to { opacity: 1; transform: translateY(0); } }
+.scroll-indicator { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 1; opacity: 0; animation: heroFadeIn 0.8s var(--ease-out) 2.2s forwards; cursor: pointer; }
+.scroll-indicator svg { animation: scrollBounce 2s ease-in-out infinite; }
+@keyframes scrollBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.scroll-indicator span { display: block; font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: var(--space-sm); text-align: center; }
+
+/* ========================================
+   Section Common
+   ======================================== */
+.section { padding: var(--space-4xl) var(--space-lg); position: relative; }
+.section-inner { max-width: var(--content-max-width); margin: 0 auto; }
+.section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-accent); margin-bottom: var(--space-md); }
+.section-title { font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: var(--space-xl); }
+.section-desc { font-size: 19px; color: var(--color-text-secondary); line-height: 1.6; max-width: 640px; }
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ========================================
+   Timeline
+   ======================================== */
+.timeline-section { padding: var(--space-3xl) var(--space-lg); }
+.timeline-era-header { text-align: center; padding: var(--space-3xl) 0 var(--space-xl); }
+.timeline-era-header .era-label { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: var(--space-sm); }
+.timeline-era-header .era-title { font-size: clamp(28px, 4vw, 42px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.timeline-era-header .era-range { font-size: 15px; color: var(--color-text-tertiary); margin-top: var(--space-sm); }
+.timeline { position: relative; max-width: var(--content-max-width); margin: 0 auto; padding: var(--space-xl) 0; }
+.timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--timeline-width); background: #333; transform: translateX(-50%); }
+.timeline-item { position: relative; width: 50%; padding: 0 var(--space-xl) var(--space-3xl); opacity: 0; transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); }
+.timeline-item.left { left: 0; padding-right: var(--space-xl); text-align: right; transform: translateX(-40px); }
+.timeline-item.right { left: 50%; padding-left: var(--space-xl); text-align: left; transform: translateX(40px); }
+.timeline-item.visible { opacity: 1; transform: translateX(0); }
+.timeline-node { position: absolute; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-bg-primary); border: 2px solid #555; z-index: 2; transition: all 0.3s var(--ease-out); }
+.timeline-item.left .timeline-node { right: -8px; }
+.timeline-item.right .timeline-node { left: -8px; }
+.timeline-node::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: transparent; transition: background 0.3s var(--ease-out); }
+.timeline-item.visible .timeline-node { border-color: var(--node-color, var(--color-accent)); box-shadow: 0 0 12px var(--node-color, var(--color-accent)); }
+.timeline-item.visible .timeline-node::after { background: var(--node-color, var(--color-accent)); }
+@keyframes nodePulse { 0%, 100% { box-shadow: 0 0 8px var(--node-color, var(--color-accent)); } 50% { box-shadow: 0 0 20px var(--node-color, var(--color-accent)); } }
+.timeline-item.in-view .timeline-node { animation: nodePulse 3s ease-in-out infinite; }
+
+/* Timeline Card */
+.timeline-card { background: var(--color-glass-bg); border: 1px solid var(--color-glass-border); border-radius: 16px; padding: var(--space-lg) 28px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 4px 24px rgba(0,0,0,0.2); transition: all 0.3s var(--ease-out); max-width: var(--card-max-width); display: inline-block; text-align: left; }
+.timeline-item.left .timeline-card { margin-left: auto; }
+.timeline-card:hover { transform: translateY(-4px); box-shadow: 0 8px 40px rgba(0,0,0,0.4); border-color: var(--card-border-color, rgba(255,255,255,0.2)); }
+.timeline-card .year { font-size: 36px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; color: var(--card-accent, var(--color-accent)); }
+.timeline-card .card-title { font-size: 20px; font-weight: 600; line-height: 1.3; margin-top: var(--space-sm); color: var(--color-text-primary); }
+.timeline-card .card-desc { font-size: 15px; color: var(--color-text-secondary); line-height: 1.6; margin-top: var(--space-sm); }
+.timeline-card .card-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 100px; margin-top: var(--space-md); background: rgba(255,255,255,0.06); color: var(--card-accent, var(--color-text-secondary)); border: 1px solid rgba(255,255,255,0.08); }
+.timeline-card .video-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 10px; border-radius: 100px; margin-top: var(--space-sm); margin-left: var(--space-xs); background: rgba(255,59,48,0.15); color: #FF3B30; border: 1px solid rgba(255,59,48,0.2); cursor: pointer; transition: all 0.2s var(--ease-out); }
+.timeline-card .video-badge:hover { background: rgba(255,59,48,0.25); }
+.timeline-card .video-badge svg { width: 10px; height: 10px; fill: currentColor; }
+
+/* Futuristic Cards */
+.timeline-card.futuristic { background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(118,75,162,0.08)); border-color: rgba(155,114,207,0.25); position: relative; overflow: hidden; }
+.timeline-card.futuristic::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, transparent 50%, rgba(118,75,162,0.05) 100%); pointer-events: none; }
+.timeline-card.futuristic:hover { border-color: rgba(155,114,207,0.5); box-shadow: 0 8px 40px rgba(118,75,162,0.2); }
+.timeline-card.futuristic .speculative-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-era-imagination); margin-bottom: var(--space-xs); display: flex; align-items: center; gap: 6px; }
+.timeline-card.futuristic .speculative-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--color-era-imagination); animation: nodePulse 2s ease-in-out infinite; --node-color: var(--color-era-imagination); }
+
+/* ========================================
+   Gap Years
+   ======================================== */
+.gap-years { background: var(--color-bg-secondary); overflow: hidden; }
+.gap-years-insight { text-align: center; padding-bottom: var(--space-3xl); }
+.gap-years-insight .insight-text { font-size: clamp(24px, 4vw, 40px); font-weight: 300; font-style: italic; color: var(--color-text-secondary); letter-spacing: -0.01em; line-height: 1.3; }
+.gap-years-insight .insight-text em { color: var(--color-text-primary); font-style: italic; font-weight: 600; }
+.gap-years-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); }
+.gap-years-card { background: var(--color-glass-bg); border: 1px solid var(--color-glass-border); border-radius: 20px; padding: var(--space-xl); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.gap-years-card .company-name { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-era-gap); margin-bottom: var(--space-md); }
+.gap-years-card h3 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: var(--space-md); }
+.gap-years-card p { font-size: 15px; color: var(--color-text-secondary); line-height: 1.7; margin-bottom: var(--space-md); }
+.gap-years-card .connection { font-size: 14px; font-weight: 500; color: var(--color-accent); display: flex; align-items: center; gap: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--color-glass-border); }
+.gap-years-card .connection svg { flex-shrink: 0; }
+
+/* ========================================
+   Design Philosophy
+   ======================================== */
+.philosophy-quotes { display: flex; flex-direction: column; gap: var(--space-3xl); margin-bottom: var(--space-3xl); }
+.philosophy-quote { text-align: center; opacity: 0; transform: scale(0.95); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
+.philosophy-quote.visible { opacity: 1; transform: scale(1); }
+.philosophy-quote blockquote { font-size: clamp(24px, 4vw, 42px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.3; color: var(--color-text-primary); }
+.philosophy-quote cite { display: block; font-size: 14px; font-style: normal; color: var(--color-text-tertiary); margin-top: var(--space-md); }
+.principles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-lg); }
+.principle-card { background: var(--color-glass-bg); border: 1px solid var(--color-glass-border); border-radius: 16px; padding: var(--space-lg); text-align: center; transition: all 0.3s var(--ease-out); }
+.principle-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.2); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.principle-card .principle-icon { width: 48px; height: 48px; margin: 0 auto var(--space-md); display: flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(0,113,227,0.1); color: var(--color-accent); }
+.principle-card h3 { font-size: 17px; font-weight: 600; margin-bottom: var(--space-sm); }
+.principle-card p { font-size: 14px; color: var(--color-text-secondary); line-height: 1.5; }
+
+/* ========================================
+   Modern Standards
+   ======================================== */
+.standards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg); }
+.standard-card { background: var(--color-glass-bg); border: 1px solid var(--color-glass-border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: all 0.3s var(--ease-out); }
+.standard-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+.standard-card-header { padding: var(--space-lg); display: flex; align-items: center; justify-content: space-between; }
+.standard-card-header h3 { font-size: 17px; font-weight: 600; }
+.standard-card-header .expand-icon { width: 24px; height: 24px; color: var(--color-text-tertiary); transition: transform 0.3s var(--ease-out); }
+.standard-card.expanded .expand-icon { transform: rotate(45deg); }
+.standard-card-body { max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease-out); }
+.standard-card.expanded .standard-card-body { max-height: 400px; }
+.standard-card-body-inner { padding: 0 var(--space-lg) var(--space-lg); }
+.standard-card-body p { font-size: 15px; color: var(--color-text-secondary); line-height: 1.6; }
+.standard-card .hig-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); margin-bottom: var(--space-sm); }
+
+/* ========================================
+   Stats Dashboard
+   ======================================== */
+.stats-section { background: var(--color-bg-secondary); text-align: center; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-xl); margin-top: var(--space-xl); }
+.stat-item .stat-number { font-size: clamp(40px, 6vw, 64px); font-weight: 700; letter-spacing: -0.02em; line-height: 1; color: var(--color-text-primary); }
+.stat-item .stat-suffix { color: var(--color-accent); }
+.stat-item .stat-label { font-size: 15px; color: var(--color-text-secondary); margin-top: var(--space-sm); line-height: 1.4; }
+
+/* ========================================
+   Video Archive Gallery
+   ======================================== */
+.video-gallery { padding: var(--space-4xl) var(--space-lg); }
+.video-filters { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-xl); justify-content: center; }
+.video-filter-btn { font-family: var(--font-family); font-size: 13px; font-weight: 500; padding: 8px 18px; border-radius: 100px; border: 1px solid var(--color-glass-border); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.2s var(--ease-out); }
+.video-filter-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--color-text-primary); }
+.video-filter-btn.active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-lg); max-width: 1200px; margin: 0 auto; }
+.video-card { background: var(--color-glass-bg); border: 1px solid var(--color-glass-border); border-radius: 16px; overflow: hidden; transition: all 0.3s var(--ease-out); cursor: pointer; }
+.video-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.2); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.video-card.hidden { display: none; }
+.video-thumb { position: relative; width: 100%; aspect-ratio: 16/9; background: var(--color-bg-tertiary); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.video-thumb::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,113,227,0.1), rgba(0,0,0,0)); }
+.video-thumb .play-icon { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; transition: all 0.3s var(--ease-out); z-index: 1; }
+.video-card:hover .play-icon { background: var(--color-accent); transform: scale(1.1); }
+.video-thumb .play-icon svg { width: 18px; height: 18px; fill: white; margin-left: 2px; }
+.video-card-body { padding: var(--space-md) var(--space-lg) var(--space-lg); }
+.video-card-body .video-date { font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); margin-bottom: var(--space-xs); }
+.video-card-body h4 { font-size: 15px; font-weight: 600; line-height: 1.4; margin-bottom: var(--space-sm); color: var(--color-text-primary); }
+.video-card-body p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+.video-card-body .video-category-tag { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-top: var(--space-sm); background: rgba(0,113,227,0.1); color: var(--color-accent); }
+
+/* ========================================
+   Footer
+   ======================================== */
+.footer { padding: var(--space-3xl) var(--space-lg) var(--space-xl); text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+.footer-easter-egg { font-size: clamp(20px, 3vw, 32px); font-weight: 300; color: var(--color-text-tertiary); margin-bottom: var(--space-xl); cursor: default; transition: color 0.6s var(--ease-out); }
+.footer-easter-egg:hover { color: var(--color-text-primary); }
+.footer-links { display: flex; gap: var(--space-lg); justify-content: center; flex-wrap: wrap; margin-bottom: var(--space-xl); }
+.footer-links a { font-size: 13px; color: var(--color-text-tertiary); }
+.footer-credit { font-size: 13px; color: var(--color-text-tertiary); line-height: 1.6; }
+
+/* ========================================
+   Responsive
+   ======================================== */
+@media (max-width: 768px) {
+  :root { --space-4xl: 80px; --space-3xl: 60px; }
+  .nav-links { display: none; }
+  .timeline::before { left: 20px; }
+  .timeline-item { width: 100%; padding: 0 0 var(--space-2xl) 56px; }
+  .timeline-item.left, .timeline-item.right { left: 0; text-align: left; padding-left: 56px; padding-right: 0; transform: translateY(20px); }
+  .timeline-item.visible { transform: translateY(0); }
+  .timeline-item.left .timeline-node, .timeline-item.right .timeline-node { left: 12px; right: auto; }
+  .timeline-item.left .timeline-card { margin-left: 0; }
+  .timeline-card { max-width: 100%; }
+  .gap-years-grid { grid-template-columns: 1fr; }
+  .video-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  :root { --space-4xl: 60px; --space-3xl: 48px; }
+  .timeline::before { left: 12px; }
+  .timeline-item.left, .timeline-item.right { padding-left: 40px; }
+  .timeline-item.left .timeline-node, .timeline-item.right .timeline-node { left: 4px; }
+  .timeline-card { padding: var(--space-md) var(--space-lg); }
+  .timeline-card .year { font-size: 28px; }
+  .timeline-card .card-title { font-size: 17px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .hero-title, .hero-subtitle, .hero-line, .scroll-indicator { opacity: 1; transform: none; }
+  .timeline-item { opacity: 1; transform: none; }
+  .reveal { opacity: 1; transform: none; }
+  .philosophy-quote { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+*:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+@media print {
+  .nav, .scroll-progress, .hero-canvas, .scroll-indicator { display: none; }
+  body { background: #fff; color: #000; }
+  .timeline-card { background: #f5f5f5; border-color: #ccc; }
+}
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress -->
+<div class="scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+<!-- Navigation -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <div class="nav-logo" aria-hidden="true">SJ</div>
+    <ul class="nav-links">
+      <li><a href="#timeline" data-section="timeline">Timeline</a></li>
+      <li><a href="#gap-years" data-section="gap-years">Gap Years</a></li>
+      <li><a href="#philosophy" data-section="philosophy">Philosophy</a></li>
+      <li><a href="#standards" data-section="standards">Standards</a></li>
+      <li><a href="#future" data-section="future">Future</a></li>
+      <li><a href="#videos" data-section="videos">Videos</a></li>
+      <li><a href="#stats" data-section="stats">Impact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ====== HERO ====== -->
+<section class="hero" id="hero" aria-label="Introduction">
+  <canvas class="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-content">
+    <h1 class="hero-title">If Steve Jobs Were Alive Today</h1>
+    <p class="hero-subtitle">What Would He Build?</p>
+    <div class="hero-line" aria-hidden="true"></div>
+  </div>
+  <div class="scroll-indicator" role="button" tabindex="0" aria-label="Scroll to explore">
+    <span>Scroll to explore</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#86868B" stroke-width="2" stroke-linecap="round"><polyline points="7 13 12 18 17 13"></polyline><line x1="12" y1="6" x2="12" y2="18"></line></svg>
+  </div>
+</section>
+
+<!-- ====== TIMELINE: THE BEGINNING ====== -->
+<section class="timeline-section" id="timeline" aria-label="Timeline">
+  <div class="section-inner">
+    <div class="timeline-era-header reveal">
+      <div class="era-label" style="color: var(--color-era-beginning)">Chapter I</div>
+      <h2 class="era-title">The Beginning</h2>
+      <p class="era-range">1955 &ndash; 1984</p>
+    </div>
+  </div>
+  <div class="timeline" role="list" aria-label="The Beginning era timeline">
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-beginning); --card-accent: var(--color-era-beginning); --card-border-color: rgba(212,163,115,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1955</div>
+        <h3 class="card-title">Born in San Francisco</h3>
+        <p class="card-desc">Steven Paul Jobs is born on February 24 in San Francisco, California. Adopted by Paul and Clara Jobs, he grows up in Mountain View — the heart of what would become Silicon Valley.</p>
+        <span class="card-tag">Origin</span>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-beginning); --card-accent: var(--color-era-beginning); --card-border-color: rgba(212,163,115,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1972</div>
+        <h3 class="card-title">Reed College &amp; Calligraphy</h3>
+        <p class="card-desc">Enrolls at Reed College in Portland, Oregon. Drops out after one semester but audits classes — including a calligraphy course that would later inspire the Mac's beautiful typography.</p>
+        <span class="card-tag">Education</span>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-beginning); --card-accent: var(--color-era-beginning); --card-border-color: rgba(212,163,115,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1974</div>
+        <h3 class="card-title">Atari, India &amp; Enlightenment</h3>
+        <p class="card-desc">Works as a technician at Atari, then travels to India seeking spiritual enlightenment. The journey deepens his appreciation for simplicity and intuition — principles that define his life's work.</p>
+        <span class="card-tag">Journey</span>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-beginning); --card-accent: var(--color-era-beginning); --card-border-color: rgba(212,163,115,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1976</div>
+        <h3 class="card-title">Apple Computer Is Founded</h3>
+        <p class="card-desc">Co-founds Apple Computer with Steve Wozniak in the Jobs family garage. The Apple I, a single-board computer priced at $666.66, marks the birth of the personal computer revolution.</p>
+        <span class="card-tag">Founding</span>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-beginning); --card-accent: var(--color-era-beginning); --card-border-color: rgba(212,163,115,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1977</div>
+        <h3 class="card-title">Apple II — Color Graphics Revolution</h3>
+        <p class="card-desc">The Apple II launches as the first mass-market personal computer with color graphics. Revenue reaches $770K in its first year. It transforms computing from a hobbyist pursuit to a household necessity.</p>
+        <span class="card-tag">Product Launch</span>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-beginning); --card-accent: var(--color-era-beginning); --card-border-color: rgba(212,163,115,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1980</div>
+        <h3 class="card-title">Apple IPO — $1.2 Billion</h3>
+        <p class="card-desc">Apple goes public with a market value of $1.2 billion on day one — the most successful IPO since Ford in 1956. At 25, Jobs is worth $256 million, one of the youngest self-made millionaires in history.</p>
+        <span class="card-tag">Milestone</span>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-beginning); --card-accent: var(--color-era-beginning); --card-border-color: rgba(212,163,115,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1984</div>
+        <h3 class="card-title">Macintosh — GUI for Everyone</h3>
+        <p class="card-desc">The Macintosh launches with the iconic "1984" Super Bowl ad directed by Ridley Scott. Featuring a graphical user interface and mouse, it brings computing to the masses and changes how humans interact with technology forever.</p>
+        <span class="card-tag">Revolution</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ====== GAP YEARS ====== -->
+<section class="section gap-years" id="gap-years" aria-label="The Gap Years">
+  <div class="section-inner">
+    <div class="timeline-era-header reveal">
+      <div class="era-label" style="color: var(--color-era-gap)">Chapter II</div>
+      <h2 class="era-title">The Wilderness Years</h2>
+      <p class="era-range">1985 &ndash; 1997</p>
+    </div>
+    <div class="gap-years-insight reveal">
+      <p class="insight-text">&ldquo;The years in the wilderness <em>made the genius.</em>&rdquo;</p>
+    </div>
+    <div class="gap-years-grid">
+      <div class="gap-years-card reveal">
+        <div class="company-name">NeXT Computer</div>
+        <h3>The Software Foundation</h3>
+        <p>After being forced out of Apple in 1985, Jobs founded NeXT. The NeXT Computer debuted in 1988 at $6,500 — too expensive for mass market but technically revolutionary. Its object-oriented NeXTSTEP operating system was years ahead of its time.</p>
+        <p>Tim Berners-Lee created the World Wide Web on a NeXT workstation. When NeXT pivoted to software in 1993, the stage was set for its greatest impact.</p>
+        <div class="connection">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L12 8L6 14"/></svg>
+          NeXTSTEP became the foundation of macOS, iOS, and all modern Apple software.
+        </div>
+      </div>
+      <div class="gap-years-card reveal">
+        <div class="company-name">Pixar Animation</div>
+        <h3>The Storytelling Revolution</h3>
+        <p>In 1986, Jobs bought Pixar from George Lucas for $10 million and invested $50 million into the struggling company. The bet paid off spectacularly — Toy Story (1995) became the first fully computer-animated feature film, earning $373 million worldwide.</p>
+        <p>Pixar taught Jobs something Apple couldn't: the power of narrative, character, and emotion. Technology is most powerful when it tells human stories.</p>
+        <div class="connection">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L12 8L6 14"/></svg>
+          Pixar's IPO made Jobs a billionaire. Disney acquired Pixar in 2006 for $7.4 billion.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== TIMELINE: THE RENAISSANCE ====== -->
+<section class="timeline-section" aria-label="The Renaissance era">
+  <div class="section-inner">
+    <div class="timeline-era-header reveal">
+      <div class="era-label" style="color: var(--color-era-renaissance)">Chapter III</div>
+      <h2 class="era-title">The Renaissance</h2>
+      <p class="era-range">1997 &ndash; 2007</p>
+    </div>
+  </div>
+  <div class="timeline" role="list" aria-label="The Renaissance era timeline">
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1996</div>
+        <h3 class="card-title">Apple Acquires NeXT</h3>
+        <p class="card-desc">Apple acquires NeXT for $429 million, bringing Jobs back as advisor. It's not just a technology acquisition — it's the return of the visionary who founded the company.</p>
+        <span class="card-tag">Homecoming</span>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1997</div>
+        <h3 class="card-title">Think Different</h3>
+        <p class="card-desc">Becomes interim CEO and launches the iconic "Think Different" campaign. Kills the Newton, slashes the product line from 350 to 10, and refocuses Apple on just four products. The turnaround begins.</p>
+        <span class="card-tag">Strategy</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">1998</div>
+        <h3 class="card-title">iMac — Design-Forward Computing</h3>
+        <p class="card-desc">The translucent, colorful iMac G3, designed by Jony Ive, revolutionizes computer aesthetics. No floppy drive. Bold curves. 800,000 sold in the first five months. It proves computers can be beautiful.</p>
+        <span class="card-tag">Product Launch</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">2001</div>
+        <h3 class="card-title">iPod &amp; iTunes</h3>
+        <p class="card-desc">"1,000 songs in your pocket." The iPod and iTunes ecosystem transform how humans consume music. Apple retail stores open, creating a new paradigm for tech retail experiences.</p>
+        <span class="card-tag">Ecosystem</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">2003</div>
+        <h3 class="card-title">iTunes Store Launches</h3>
+        <p class="card-desc">The iTunes Store opens with 200,000 songs at 99 cents each. One million songs sold in the first week. It creates a legal path for digital music, solving piracy and saving the industry.</p>
+        <span class="card-tag">Platform</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ====== TIMELINE: THE REVOLUTION ====== -->
+<section class="timeline-section" aria-label="The Revolution era">
+  <div class="section-inner">
+    <div class="timeline-era-header reveal">
+      <div class="era-label" style="color: var(--color-era-revolution)">Chapter IV</div>
+      <h2 class="era-title">The Revolution</h2>
+      <p class="era-range">2007 &ndash; 2011</p>
+    </div>
+  </div>
+  <div class="timeline" role="list" aria-label="The Revolution era timeline">
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-revolution); --card-accent: var(--color-era-revolution); --card-border-color: rgba(255,107,107,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">2007</div>
+        <h3 class="card-title">iPhone — Reinventing the Phone</h3>
+        <p class="card-desc">"An iPod, a phone, and an internet communicator." The iPhone launches with a revolutionary multi-touch interface. TIME names it Invention of the Year. It creates the smartphone era and fundamentally changes human communication.</p>
+        <span class="card-tag">Revolution</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-revolution); --card-accent: var(--color-era-revolution); --card-border-color: rgba(255,107,107,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">2008</div>
+        <h3 class="card-title">App Store &amp; iPhone 3G</h3>
+        <p class="card-desc">The App Store launches, creating an entirely new ecosystem for developers. iPhone 3G adds GPS and faster data. The mobile revolution explodes — democratizing software creation worldwide.</p>
+        <span class="card-tag">Platform</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-revolution); --card-accent: var(--color-era-revolution); --card-border-color: rgba(255,107,107,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">2010</div>
+        <h3 class="card-title">iPad — A Magical Device</h3>
+        <p class="card-desc">"A magical and revolutionary product at an unbelievable price." The iPad creates the tablet category. Three million sold in 80 days. It proves there's a market between phone and laptop.</p>
+        <span class="card-tag">Category Creator</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-revolution); --card-accent: var(--color-era-revolution); --card-border-color: rgba(255,107,107,0.3)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card">
+        <div class="year">2011</div>
+        <h3 class="card-title">iCloud, Siri &amp; a Final Keynote</h3>
+        <p class="card-desc">iCloud is unveiled at WWDC — Jobs' final keynote appearance. Siri introduces voice-based AI to millions. On October 5, Steve Jobs passes away at age 56, leaving behind a legacy that changed the world.</p>
+        <span class="card-tag">Legacy</span>
+        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ====== DESIGN PHILOSOPHY ====== -->
+<section class="section" id="philosophy" aria-label="Design Philosophy">
+  <div class="section-inner">
+    <div class="section-label reveal">Philosophy</div>
+    <h2 class="section-title reveal">Design Is How It Works</h2>
+    <div class="philosophy-quotes">
+      <div class="philosophy-quote">
+        <blockquote>&ldquo;Design is not just what it looks like and feels like. Design is how it works.&rdquo;</blockquote>
+        <cite>Steve Jobs, The New York Times, 2003</cite>
+      </div>
+      <div class="philosophy-quote">
+        <blockquote>&ldquo;Simple can be harder than complex. You have to work hard to get your thinking clean to make it simple.&rdquo;</blockquote>
+        <cite>Steve Jobs, BusinessWeek, 1998</cite>
+      </div>
+      <div class="philosophy-quote">
+        <blockquote>&ldquo;Stay hungry. Stay foolish.&rdquo;</blockquote>
+        <cite>Steve Jobs, Stanford Commencement, 2005</cite>
+      </div>
+    </div>
+    <div class="principles-grid">
+      <div class="principle-card reveal">
+        <div class="principle-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></div>
+        <h3>Simplicity</h3>
+        <p>Remove everything unnecessary until only the essence remains. Simplicity is the ultimate sophistication.</p>
+      </div>
+      <div class="principle-card reveal">
+        <div class="principle-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Focus</h3>
+        <p>Say no to a thousand things to ensure you focus on the few that truly matter. Deciding what not to do is as important as deciding what to do.</p>
+      </div>
+      <div class="principle-card reveal">
+        <div class="principle-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <h3>Human-Centered</h3>
+        <p>Technology should adapt to people, not the other way around. Start with the customer experience and work backwards to the technology.</p>
+      </div>
+      <div class="principle-card reveal">
+        <div class="principle-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3>Tech &times; Liberal Arts</h3>
+        <p>The intersection of technology and the humanities is where real innovation happens. Engineering alone is not enough — it needs soul.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== MODERN DESIGN STANDARDS ====== -->
+<section class="section" id="standards" style="background: var(--color-bg-secondary);" aria-label="Modern Design Standards">
+  <div class="section-inner">
+    <div class="section-label reveal">Standards</div>
+    <h2 class="section-title reveal">Jobs' Principles, Today's Practice</h2>
+    <p class="section-desc reveal" style="margin-bottom: var(--space-xl);">How Steve Jobs' design philosophy maps to modern best practices in human interface design, micro-interactions, and quality interaction design.</p>
+    <div class="standards-grid" id="standardsGrid">
+      <!-- Built by JavaScript using safe DOM methods -->
+    </div>
+  </div>
+</section>
+
+<!-- ====== SPECULATIVE FUTURE ====== -->
+<section class="timeline-section" id="future" aria-label="What Would Steve Build Today?">
+  <div class="section-inner">
+    <div class="timeline-era-header reveal">
+      <div class="era-label" style="color: var(--color-era-imagination)">Chapter V</div>
+      <h2 class="era-title" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">What Would He Build?</h2>
+      <p class="era-range">2025 &ndash; 2027 &bull; Speculative</p>
+    </div>
+  </div>
+  <div class="timeline" role="list" aria-label="Speculative future timeline">
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-imagination); --card-accent: var(--color-era-imagination); --card-border-color: rgba(155,114,207,0.4)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card futuristic">
+        <div class="speculative-label">What Jobs Might Build</div>
+        <div class="year">2025</div>
+        <h3 class="card-title">The Invisible AI</h3>
+        <p class="card-desc">An AI system deeply integrated into hardware, not a chatbot in a browser. It anticipates your needs, understands context, and protects your privacy absolutely. The "bicycle for the mind" — fully realized. Intelligence woven into every device, invisible yet indispensable.</p>
+        <span class="card-tag">Artificial Intelligence</span>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-imagination); --card-accent: var(--color-era-imagination); --card-border-color: rgba(155,114,207,0.4)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card futuristic">
+        <div class="speculative-label">What Jobs Might Build</div>
+        <div class="year">2025</div>
+        <h3 class="card-title">Spatial Canvas</h3>
+        <p class="card-desc">Spatial computing reimagined — not a headset, but lightweight AR glasses with all-day battery life. Computing dissolves into the environment. The screen disappears, yet information is everywhere. Design so refined you forget you're wearing technology.</p>
+        <span class="card-tag">Spatial Computing</span>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-imagination); --card-accent: var(--color-era-imagination); --card-border-color: rgba(155,114,207,0.4)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card futuristic">
+        <div class="speculative-label">What Jobs Might Build</div>
+        <div class="year">2026</div>
+        <h3 class="card-title">HealthOS</h3>
+        <p class="card-desc">A personal health platform combining wearable sensors, AI diagnostics, and preventive medicine. Makes your body's data as intuitive as checking the weather. Jobs would see healthcare as the next industry ripe for simplification and human-centered design.</p>
+        <span class="card-tag">Health &amp; Wellness</span>
+      </div>
+    </article>
+    <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-imagination); --card-accent: var(--color-era-imagination); --card-border-color: rgba(155,114,207,0.4)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card futuristic">
+        <div class="speculative-label">What Jobs Might Build</div>
+        <div class="year">2026</div>
+        <h3 class="card-title">EduVerse</h3>
+        <p class="card-desc">An interactive education platform that makes learning as engaging as social media. Personalized, visual, hands-on. The "iPad for every child" vision evolved — combining spatial computing, AI tutoring, and immersive storytelling for the next generation.</p>
+        <span class="card-tag">Education</span>
+      </div>
+    </article>
+    <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-imagination); --card-accent: var(--color-era-imagination); --card-border-color: rgba(155,114,207,0.4)">
+      <div class="timeline-node" aria-hidden="true"></div>
+      <div class="timeline-card futuristic">
+        <div class="speculative-label">What Jobs Might Build</div>
+        <div class="year">2027</div>
+        <h3 class="card-title">The Privacy Machine</h3>
+        <p class="card-desc">An AI that runs entirely on-device. Your personal data never leaves your hardware. Intelligence without surveillance. Jobs understood before anyone: privacy isn't a feature — it's a fundamental human right. This would be his answer to the cloud's greatest flaw.</p>
+        <span class="card-tag">Privacy &amp; Security</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ====== STATS DASHBOARD ====== -->
+<section class="section stats-section" id="stats" aria-label="Impact Statistics">
+  <div class="section-inner">
+    <div class="section-label reveal">Impact</div>
+    <h2 class="section-title reveal" style="text-align:center;">By the Numbers</h2>
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <div class="stat-number"><span class="counter" data-target="35">0</span><span class="stat-suffix"> years</span></div>
+        <div class="stat-label">of relentless innovation</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number"><span class="counter" data-target="1">0</span><span class="stat-suffix">B+ iPhones</span></div>
+        <div class="stat-label">sold worldwide</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number"><span class="stat-suffix">$</span><span class="counter" data-target="3">0</span><span class="stat-suffix"> Trillion</span></div>
+        <div class="stat-label">company valuation built</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number"><span class="counter" data-target="1">0</span><span class="stat-suffix"> vision</span></div>
+        <div class="stat-label">that changed everything</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== VIDEO ARCHIVE ====== -->
+<section class="video-gallery" id="videos" aria-label="Steve Jobs Video Archive">
+  <div class="section-inner" style="max-width: 1200px;">
+    <div class="section-label reveal" style="text-align:center;">Archive</div>
+    <h2 class="section-title reveal" style="text-align:center;">The Steve Jobs Video Collection</h2>
+    <p class="section-desc reveal" style="text-align:center; margin: 0 auto var(--space-xl);">Every major keynote, interview, and speech — a visual record of one of history's greatest presenters.</p>
+    <div class="video-filters reveal">
+      <button class="video-filter-btn active" data-filter="all">All</button>
+      <button class="video-filter-btn" data-filter="keynote">Keynotes</button>
+      <button class="video-filter-btn" data-filter="speech">Speeches</button>
+      <button class="video-filter-btn" data-filter="interview">Interviews</button>
+      <button class="video-filter-btn" data-filter="documentary">Documentaries</button>
+    </div>
+    <div class="video-grid" id="videoGrid">
+      <!-- Built by JavaScript using safe DOM methods -->
+    </div>
+  </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer class="footer" id="footer" role="contentinfo">
+  <p class="footer-easter-egg reveal">&ldquo;One more thing&hellip;&rdquo;</p>
+  <div class="footer-links reveal">
+    <a href="#hero">Back to Top</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#philosophy">Philosophy</a>
+    <a href="#videos">Videos</a>
+  </div>
+  <p class="footer-credit reveal">Built with care, inspired by Steve.<br>A tribute to the intersection of technology and the liberal arts.</p>
+</footer>
+
+<!-- ====== JAVASCRIPT ====== -->
+<script>
+(function() {
+  'use strict';
+
+  /* ========== Hero Canvas — Floating Particles ========== */
+  var canvas = document.querySelector('.hero-canvas');
+  var ctx = canvas.getContext('2d');
+  var particles = [];
+  var w, h;
+
+  function resizeCanvas() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+
+  function createParticles() {
+    particles = [];
+    var count = Math.min(Math.floor((w * h) / 18000), 80);
+    for (var i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.5 + 0.5,
+        dx: (Math.random() - 0.5) * 0.3,
+        dy: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.3 + 0.05
+      });
+    }
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + p.alpha + ')';
+      ctx.fill();
+      p.x += p.dx;
+      p.y += p.dy;
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10;
+      if (p.y > h + 10) p.y = -10;
+    }
+    for (var i = 0; i < particles.length; i++) {
+      for (var j = i + 1; j < particles.length; j++) {
+        var dx = particles[i].x - particles[j].x;
+        var dy = particles[i].y - particles[j].y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.03 * (1 - dist / 120)) + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawParticles);
+  }
+
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion) {
+    resizeCanvas();
+    createParticles();
+    drawParticles();
+    window.addEventListener('resize', function() { resizeCanvas(); createParticles(); });
+  }
+
+  /* ========== Scroll Progress Bar ========== */
+  var scrollProgress = document.querySelector('.scroll-progress');
+  function updateScrollProgress() {
+    var scrollTop = window.scrollY;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    scrollProgress.style.width = progress + '%';
+    scrollProgress.setAttribute('aria-valuenow', Math.round(progress));
+  }
+
+  /* ========== Navigation Visibility ========== */
+  var nav = document.querySelector('.nav');
+  var hero = document.querySelector('.hero');
+  var heroObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) { nav.classList.remove('visible'); }
+      else { nav.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  heroObserver.observe(hero);
+
+  /* ========== Active Nav Link ========== */
+  var navLinks = document.querySelectorAll('.nav-links a');
+  var sections = document.querySelectorAll('section[id]');
+  var sectionObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        var id = entry.target.id;
+        navLinks.forEach(function(link) {
+          link.classList.toggle('active', link.getAttribute('data-section') === id);
+        });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(function(section) { sectionObserver.observe(section); });
+
+  /* ========== Reveal Animations ========== */
+  var reveals = document.querySelectorAll('.reveal');
+  var revealObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry, i) {
+      if (entry.isIntersecting) {
+        setTimeout(function() { entry.target.classList.add('visible'); }, i * 60);
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(function(el) { revealObserver.observe(el); });
+
+  /* ========== Timeline Item Animations ========== */
+  var timelineItems = document.querySelectorAll('.timeline-item');
+  var timelineObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        entry.target.classList.add('in-view');
+        timelineObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2, rootMargin: '0px 0px -60px 0px' });
+  timelineItems.forEach(function(item) { timelineObserver.observe(item); });
+
+  /* ========== Philosophy Quote Animations ========== */
+  var quotes = document.querySelectorAll('.philosophy-quote');
+  var quoteObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        quoteObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  quotes.forEach(function(q) { quoteObserver.observe(q); });
+
+  /* ========== Standards Cards — Build with safe DOM methods ========== */
+  var standardsData = [
+    { tag: 'Apple HIG', title: 'Clarity', body: 'Text is legible at every size. Icons are precise and clear. Adornments are subtle and appropriate. A sharpened focus on functionality motivates the design. Negative space, color, fonts, graphics, and interface elements subtly highlight important content and convey interactivity. In practice: use 17px+ body text, 4.5:1 contrast ratios, and clear visual hierarchy through weight and scale.' },
+    { tag: 'Apple HIG', title: 'Deference', body: 'Fluid motion and a crisp, beautiful interface help users understand and interact with content without competing with it. Content fills the screen. Translucency and blurring hint at what lies beneath. Bezels, gradients, and drop shadows are minimized. In practice: use backdrop-filter for glassmorphism, subtle shadows, and let content take center stage.' },
+    { tag: 'Apple HIG', title: 'Depth', body: 'Visual layers and realistic motion convey hierarchy and facilitate understanding. Touch and discoverability heighten delight. Transitions provide a sense of depth as you navigate content. In practice: use layered z-index, perspective transforms on hover, and physics-based spring animations for interactive elements.' },
+    { tag: 'Interaction Design', title: 'Micro-Interactions', body: 'Every interaction tells a micro-story: a trigger, rules, feedback, and loops. Hover states, loading indicators, and success animations transform functional moments into delightful ones. Jobs understood this intuitively — every button press, every scroll, every animation should feel intentional and satisfying.' },
+    { tag: 'Accessibility', title: 'Universal Design', body: 'Accessible design is good design. Semantic HTML, ARIA attributes, keyboard navigation, sufficient contrast, and reduced-motion support ensure experiences work for everyone. The best interfaces are the ones anyone can use.' },
+    { tag: 'Design Systems', title: 'Consistency at Scale', body: 'Design tokens, component libraries, and style guides ensure quality at every touchpoint. Jobs insisted on end-to-end control. Modern design systems encode this same attention to detail through reusable patterns, spacing scales, and typography systems that maintain coherence.' }
+  ];
+
+  var standardsGrid = document.getElementById('standardsGrid');
+  standardsData.forEach(function(item) {
+    var card = document.createElement('div');
+    card.className = 'standard-card reveal';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-expanded', 'false');
+
+    var header = document.createElement('div');
+    header.className = 'standard-card-header';
+
+    var headerLeft = document.createElement('div');
+    var tagEl = document.createElement('div');
+    tagEl.className = 'hig-tag';
+    tagEl.textContent = item.tag;
+    var titleEl = document.createElement('h3');
+    titleEl.textContent = item.title;
+    headerLeft.appendChild(tagEl);
+    headerLeft.appendChild(titleEl);
+
+    var expandSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    expandSvg.setAttribute('class', 'expand-icon');
+    expandSvg.setAttribute('viewBox', '0 0 24 24');
+    expandSvg.setAttribute('fill', 'none');
+    expandSvg.setAttribute('stroke', 'currentColor');
+    expandSvg.setAttribute('stroke-width', '2');
+    expandSvg.setAttribute('stroke-linecap', 'round');
+    var line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line1.setAttribute('x1', '12'); line1.setAttribute('y1', '5');
+    line1.setAttribute('x2', '12'); line1.setAttribute('y2', '19');
+    var line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line2.setAttribute('x1', '5'); line2.setAttribute('y1', '12');
+    line2.setAttribute('x2', '19'); line2.setAttribute('y2', '12');
+    expandSvg.appendChild(line1);
+    expandSvg.appendChild(line2);
+
+    header.appendChild(headerLeft);
+    header.appendChild(expandSvg);
+
+    var body = document.createElement('div');
+    body.className = 'standard-card-body';
+    var bodyInner = document.createElement('div');
+    bodyInner.className = 'standard-card-body-inner';
+    var bodyP = document.createElement('p');
+    bodyP.textContent = item.body;
+    bodyInner.appendChild(bodyP);
+    body.appendChild(bodyInner);
+
+    card.appendChild(header);
+    card.appendChild(body);
+    standardsGrid.appendChild(card);
+
+    card.addEventListener('click', function() {
+      var wasExpanded = card.classList.contains('expanded');
+      document.querySelectorAll('.standard-card.expanded').forEach(function(c) {
+        c.classList.remove('expanded');
+        c.setAttribute('aria-expanded', 'false');
+      });
+      if (!wasExpanded) {
+        card.classList.add('expanded');
+        card.setAttribute('aria-expanded', 'true');
+      }
+    });
+    card.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+    });
+  });
+
+  // Observe newly created standard cards
+  document.querySelectorAll('#standardsGrid .reveal').forEach(function(el) {
+    revealObserver.observe(el);
+  });
+
+  /* ========== Animated Counters ========== */
+  var counters = document.querySelectorAll('.counter');
+  function animateCounter(el) {
+    var target = parseInt(el.getAttribute('data-target'), 10);
+    var duration = 2000;
+    var startTime = performance.now();
+    function update(currentTime) {
+      var elapsed = currentTime - startTime;
+      var progress = Math.min(elapsed / duration, 1);
+      var ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(ease * target);
+      if (progress < 1) requestAnimationFrame(update);
+      else el.textContent = target;
+    }
+    requestAnimationFrame(update);
+  }
+  var counterObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(function(c) { counterObserver.observe(c); });
+
+  /* ========== Video Archive — Build with safe DOM methods ========== */
+  var videos = [
+    { date: 'Jan 24, 1984', title: 'Macintosh Introduction', desc: 'Apple Shareholders Meeting \u2014 the original Macintosh is unveiled to the world.', cat: 'keynote' },
+    { date: 'May 16, 1997', title: 'WWDC 1997 \u2014 Return to Apple', desc: 'Jobs fields tough questions from developers, famously discussing focus and strategy.', cat: 'keynote' },
+    { date: 'Aug 6, 1997', title: 'Macworld Boston \u2014 Think Different', desc: 'The debut of one of the most iconic advertising campaigns in history.', cat: 'keynote' },
+    { date: 'Jan 8, 1998', title: 'Macworld SF \u2014 iMac Announcement', desc: 'The translucent, colorful iMac is revealed, redefining computer design.', cat: 'keynote' },
+    { date: 'Jan 5, 1999', title: 'Macworld SF \u2014 Power Mac G3, iMac Colors', desc: 'New Power Mac G3 and the full spectrum of iMac colors are introduced.', cat: 'keynote' },
+    { date: 'Jul 21, 1999', title: 'Macworld NY \u2014 iBook Introduction', desc: 'The consumer laptop arrives in candy-colored translucent shells.', cat: 'keynote' },
+    { date: 'Jan 5, 2000', title: 'Macworld SF \u2014 Mac OS X Preview', desc: 'The first public preview of Mac OS X and the famous "One more thing\u2026" format.', cat: 'keynote' },
+    { date: 'Jan 9, 2001', title: 'Macworld SF \u2014 iTunes & PowerBook Titanium', desc: 'iTunes is introduced as the digital hub strategy takes shape.', cat: 'keynote' },
+    { date: 'May 21, 2001', title: 'Apple Retail Store Opening', desc: 'The first Apple Store opens in Tysons Corner, Virginia \u2014 retail reimagined.', cat: 'keynote' },
+    { date: 'Oct 23, 2001', title: 'iPod Introduction', desc: '"1,000 songs in your pocket" \u2014 the device that changed the music industry.', cat: 'keynote' },
+    { date: 'Jan 7, 2003', title: 'Macworld SF \u2014 Safari & PowerBook 17"', desc: 'Apple launches its own browser and the largest laptop screen on the market.', cat: 'keynote' },
+    { date: 'Apr 28, 2003', title: 'iTunes Music Store Launch', desc: 'Legal digital music downloads at 99 cents each. One million songs sold in the first week.', cat: 'keynote' },
+    { date: 'Jan 6, 2004', title: 'Macworld SF \u2014 iPod mini & GarageBand', desc: 'The iPod mini brings digital music to the masses; GarageBand makes everyone a musician.', cat: 'keynote' },
+    { date: 'Jan 11, 2005', title: 'Macworld SF \u2014 iPod shuffle & Mac mini', desc: 'Life is random \u2014 the screenless iPod shuffle and the affordable Mac mini debut.', cat: 'keynote' },
+    { date: 'Jun 6, 2005', title: 'WWDC 2005 \u2014 Intel Transition', desc: 'A historic announcement: Apple will move the Mac to Intel processors.', cat: 'keynote' },
+    { date: 'Jan 10, 2006', title: 'Macworld SF \u2014 MacBook Pro & Intel iMac', desc: 'The first Intel-based Macs arrive, delivering dramatically improved performance.', cat: 'keynote' },
+    { date: 'Aug 7, 2006', title: 'WWDC 2006 \u2014 Mac Pro & Leopard Preview', desc: 'The Mac Pro workstation and a preview of Mac OS X Leopard are revealed.', cat: 'keynote' },
+    { date: 'Jan 9, 2007', title: 'Macworld SF \u2014 iPhone Introduction', desc: '"Today Apple is going to reinvent the phone." The keynote that changed everything.', cat: 'keynote' },
+    { date: 'Jun 11, 2007', title: 'WWDC 2007 \u2014 Safari for Windows', desc: 'Apple brings Safari to Windows, expanding its web browser reach.', cat: 'keynote' },
+    { date: 'Sep 5, 2007', title: 'The Beat Goes On', desc: 'iPod touch unveiled alongside the iPhone price drop announcement.', cat: 'keynote' },
+    { date: 'Jan 15, 2008', title: 'Macworld SF \u2014 MacBook Air', desc: "Jobs pulls the world's thinnest laptop from a manila envelope.", cat: 'keynote' },
+    { date: 'Jun 9, 2008', title: 'WWDC 2008 \u2014 iPhone 3G & App Store', desc: 'The App Store is announced, creating an entirely new software ecosystem.', cat: 'keynote' },
+    { date: 'Sep 9, 2008', title: "Let's Rock", desc: 'iPod nano 4th generation with accelerometer and the Genius feature.', cat: 'keynote' },
+    { date: 'Jun 8, 2009', title: 'WWDC 2009 \u2014 iPhone 3GS', desc: 'The "S" stands for speed \u2014 plus Snow Leopard for the Mac.', cat: 'keynote' },
+    { date: 'Sep 9, 2009', title: "It's Only Rock and Roll", desc: 'iPod nano 5th gen with video camera and built-in speaker.', cat: 'keynote' },
+    { date: 'Jan 27, 2010', title: 'iPad Introduction', desc: '"A magical and revolutionary product at an unbelievable price."', cat: 'keynote' },
+    { date: 'Jun 7, 2010', title: 'WWDC 2010 \u2014 iPhone 4', desc: 'The Retina display and all-new glass-and-steel design debuts.', cat: 'keynote' },
+    { date: 'Sep 1, 2010', title: 'Apple Music Event', desc: 'iPod nano 6th gen with multi-touch and the redesigned Apple TV.', cat: 'keynote' },
+    { date: 'Mar 2, 2011', title: 'iPad 2 Introduction', desc: 'Thinner, lighter, with cameras \u2014 and Smart Cover.', cat: 'keynote' },
+    { date: 'Jun 6, 2011', title: 'WWDC 2011 \u2014 iCloud, iOS 5, OS X Lion', desc: "Jobs' final keynote. iCloud ushers in the post-PC era.", cat: 'keynote' },
+    { date: 'Jun 12, 2005', title: 'Stanford Commencement Speech', desc: '"Stay Hungry. Stay Foolish." \u2014 one of the most celebrated speeches of all time.', cat: 'speech' },
+    { date: 'May 30, 2007', title: 'D5 Conference \u2014 Jobs & Gates', desc: 'A historic joint interview with Walt Mossberg featuring both Steve Jobs and Bill Gates.', cat: 'interview' },
+    { date: 'Jun 1, 2010', title: 'D8 Conference \u2014 Final Major Interview', desc: "Jobs' last major public interview with Walt Mossberg and Kara Swisher.", cat: 'interview' },
+    { date: '1995', title: 'The Lost Interview', desc: 'A 70-minute interview with Robert X. Cringely for PBS, lost for years and rediscovered in 2012.', cat: 'interview' },
+    { date: '2011', title: 'One Last Thing (PBS)', desc: 'PBS documentary exploring the life, mind, and legacy of Steve Jobs.', cat: 'documentary' },
+    { date: '2015', title: 'The Man in the Machine', desc: "Alex Gibney's documentary examining Jobs' impact and contradictions.", cat: 'documentary' }
+  ];
+
+  var videoGrid = document.getElementById('videoGrid');
+
+  videos.forEach(function(v) {
+    var card = document.createElement('article');
+    card.className = 'video-card reveal';
+    card.setAttribute('data-category', v.cat);
+    card.setAttribute('role', 'article');
+
+    // Thumbnail
+    var thumb = document.createElement('div');
+    thumb.className = 'video-thumb';
+    var playIcon = document.createElement('div');
+    playIcon.className = 'play-icon';
+    var playSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    playSvg.setAttribute('viewBox', '0 0 16 16');
+    playSvg.setAttribute('width', '18');
+    playSvg.setAttribute('height', '18');
+    var playPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    playPoly.setAttribute('points', '5,2 13,8 5,14');
+    playPoly.setAttribute('fill', 'white');
+    playSvg.appendChild(playPoly);
+    playIcon.appendChild(playSvg);
+    thumb.appendChild(playIcon);
+
+    // Body
+    var body = document.createElement('div');
+    body.className = 'video-card-body';
+
+    var dateEl = document.createElement('div');
+    dateEl.className = 'video-date';
+    dateEl.textContent = v.date;
+
+    var titleEl = document.createElement('h4');
+    titleEl.textContent = v.title;
+
+    var descEl = document.createElement('p');
+    descEl.textContent = v.desc;
+
+    var catTag = document.createElement('span');
+    catTag.className = 'video-category-tag';
+    catTag.textContent = v.cat;
+
+    body.appendChild(dateEl);
+    body.appendChild(titleEl);
+    body.appendChild(descEl);
+    body.appendChild(catTag);
+
+    card.appendChild(thumb);
+    card.appendChild(body);
+    videoGrid.appendChild(card);
+  });
+
+  // Observe video cards
+  document.querySelectorAll('.video-card.reveal').forEach(function(el) {
+    revealObserver.observe(el);
+  });
+
+  /* ========== Video Filters ========== */
+  document.querySelectorAll('.video-filter-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.video-filter-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var filter = btn.getAttribute('data-filter');
+      document.querySelectorAll('.video-card').forEach(function(card) {
+        if (filter === 'all' || card.getAttribute('data-category') === filter) {
+          card.classList.remove('hidden');
+          card.style.display = '';
+        } else {
+          card.classList.add('hidden');
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  /* ========== Scroll Event — Throttled ========== */
+  var ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        updateScrollProgress();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+  updateScrollProgress();
+
+  /* ========== Scroll Indicator Interaction ========== */
+  var scrollBtn = document.querySelector('.scroll-indicator');
+  function scrollToTimeline() {
+    document.getElementById('timeline').scrollIntoView({ behavior: 'smooth' });
+  }
+  scrollBtn.addEventListener('click', scrollToTimeline);
+  scrollBtn.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollToTimeline(); }
+  });
+
+})();
+</script>
+</body>
+</html>

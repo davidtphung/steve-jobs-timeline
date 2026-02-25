@@ -226,6 +226,29 @@ img { max-width: 100%; display: block; }
 .video-card-body .video-category-tag { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-top: var(--space-sm); background: rgba(0,113,227,0.1); color: var(--color-accent); }
 
 /* ========================================
+   Video Modal / Lightbox
+   ======================================== */
+.video-modal-overlay { position: fixed; inset: 0; z-index: 20000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease-out), visibility 0.3s var(--ease-out); }
+.video-modal-overlay.active { opacity: 1; visibility: visible; }
+.video-modal { position: relative; width: 90vw; max-width: 960px; background: rgba(20,20,20,0.95); border: 1px solid var(--color-glass-border); border-radius: 20px; overflow: hidden; backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); box-shadow: 0 24px 80px rgba(0,0,0,0.6); transform: scale(0.95) translateY(20px); transition: transform 0.3s var(--ease-spring), opacity 0.3s var(--ease-out); opacity: 0; }
+.video-modal-overlay.active .video-modal { transform: scale(1) translateY(0); opacity: 1; }
+.video-modal-close { position: absolute; top: 16px; right: 16px; z-index: 10; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--color-text-primary); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s var(--ease-out); font-family: var(--font-family); line-height: 1; padding: 0; }
+.video-modal-close:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); transform: scale(1.1); }
+.video-modal-player { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+.video-modal-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-modal-info { padding: var(--space-lg) var(--space-xl); }
+.video-modal-info .video-modal-date { font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); margin-bottom: var(--space-xs); }
+.video-modal-info .video-modal-title { font-size: 20px; font-weight: 600; color: var(--color-text-primary); line-height: 1.3; margin-bottom: var(--space-sm); }
+.video-modal-info .video-modal-desc { font-size: 15px; color: var(--color-text-secondary); line-height: 1.6; }
+.video-modal-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); background: var(--color-bg-secondary); }
+.video-modal-fallback-text { font-size: 14px; color: var(--color-text-tertiary); }
+.video-modal-external-link { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 100px; background: var(--color-accent); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; transition: all 0.2s var(--ease-out); }
+.video-modal-external-link:hover { background: var(--color-accent-hover); transform: scale(1.05); color: #fff; }
+.video-card.highlighted { border-color: rgba(0,113,227,0.5); box-shadow: 0 0 30px rgba(0,113,227,0.2); }
+@keyframes videoHighlight { 0% { box-shadow: 0 0 0 rgba(0,113,227,0); } 30% { box-shadow: 0 0 30px rgba(0,113,227,0.3); } 100% { box-shadow: 0 0 30px rgba(0,113,227,0.15); } }
+.video-card.highlighted { animation: videoHighlight 2s ease-out; }
+
+/* ========================================
    Footer
    ======================================== */
 .footer { padding: var(--space-3xl) var(--space-lg) var(--space-xl); text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
@@ -250,6 +273,8 @@ img { max-width: 100%; display: block; }
   .timeline-card { max-width: 100%; }
   .gap-years-grid { grid-template-columns: 1fr; }
   .video-grid { grid-template-columns: 1fr; }
+  .video-modal { width: 95vw; border-radius: 16px; }
+  .video-modal-info { padding: var(--space-md) var(--space-lg); }
 }
 @media (max-width: 480px) {
   :root { --space-4xl: 60px; --space-3xl: 48px; }
@@ -278,6 +303,19 @@ img { max-width: 100%; display: block; }
 </style>
 </head>
 <body>
+
+<!-- Video Modal -->
+<div class="video-modal-overlay" id="videoModal" role="dialog" aria-modal="true" aria-label="Video player" aria-hidden="true">
+  <div class="video-modal">
+    <button class="video-modal-close" aria-label="Close video" type="button">&times;</button>
+    <div class="video-modal-player" id="videoModalPlayer"></div>
+    <div class="video-modal-info">
+      <div class="video-modal-date" id="videoModalDate"></div>
+      <h3 class="video-modal-title" id="videoModalTitle"></h3>
+      <p class="video-modal-desc" id="videoModalDesc"></p>
+    </div>
+  </div>
+</div>
 
 <!-- Scroll Progress -->
 <div class="scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
@@ -383,7 +421,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">Macintosh — GUI for Everyone</h3>
         <p class="card-desc">The Macintosh launches with the iconic "1984" Super Bowl ad directed by Ridley Scott. Featuring a graphical user interface and mouse, it brings computing to the masses and changes how humans interact with technology forever.</p>
         <span class="card-tag">Revolution</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-0" aria-label="Watch Macintosh Introduction"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
   </div>
@@ -451,7 +489,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">Think Different</h3>
         <p class="card-desc">Becomes interim CEO and launches the iconic "Think Different" campaign. Kills the Newton, slashes the product line from 350 to 10, and refocuses Apple on just four products. The turnaround begins.</p>
         <span class="card-tag">Strategy</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-2" aria-label="Watch Think Different keynote"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
     <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
@@ -461,7 +499,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">iMac — Design-Forward Computing</h3>
         <p class="card-desc">The translucent, colorful iMac G3, designed by Jony Ive, revolutionizes computer aesthetics. No floppy drive. Bold curves. 800,000 sold in the first five months. It proves computers can be beautiful.</p>
         <span class="card-tag">Product Launch</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-3" aria-label="Watch iMac Announcement"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
     <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
@@ -471,7 +509,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">iPod &amp; iTunes</h3>
         <p class="card-desc">"1,000 songs in your pocket." The iPod and iTunes ecosystem transform how humans consume music. Apple retail stores open, creating a new paradigm for tech retail experiences.</p>
         <span class="card-tag">Ecosystem</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-9" aria-label="Watch iPod Introduction"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
     <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-renaissance); --card-accent: var(--color-era-renaissance); --card-border-color: rgba(72,202,228,0.3)">
@@ -481,7 +519,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">iTunes Store Launches</h3>
         <p class="card-desc">The iTunes Store opens with 200,000 songs at 99 cents each. One million songs sold in the first week. It creates a legal path for digital music, solving piracy and saving the industry.</p>
         <span class="card-tag">Platform</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-11" aria-label="Watch iTunes Store Launch"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
   </div>
@@ -504,7 +542,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">iPhone — Reinventing the Phone</h3>
         <p class="card-desc">"An iPod, a phone, and an internet communicator." The iPhone launches with a revolutionary multi-touch interface. TIME names it Invention of the Year. It creates the smartphone era and fundamentally changes human communication.</p>
         <span class="card-tag">Revolution</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-17" aria-label="Watch iPhone Introduction"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
     <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-revolution); --card-accent: var(--color-era-revolution); --card-border-color: rgba(255,107,107,0.3)">
@@ -514,7 +552,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">App Store &amp; iPhone 3G</h3>
         <p class="card-desc">The App Store launches, creating an entirely new ecosystem for developers. iPhone 3G adds GPS and faster data. The mobile revolution explodes — democratizing software creation worldwide.</p>
         <span class="card-tag">Platform</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-21" aria-label="Watch App Store keynote"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
     <article class="timeline-item right" role="listitem" style="--node-color: var(--color-era-revolution); --card-accent: var(--color-era-revolution); --card-border-color: rgba(255,107,107,0.3)">
@@ -524,7 +562,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">iPad — A Magical Device</h3>
         <p class="card-desc">"A magical and revolutionary product at an unbelievable price." The iPad creates the tablet category. Three million sold in 80 days. It proves there's a market between phone and laptop.</p>
         <span class="card-tag">Category Creator</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-25" aria-label="Watch iPad Introduction"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
     <article class="timeline-item left" role="listitem" style="--node-color: var(--color-era-revolution); --card-accent: var(--color-era-revolution); --card-border-color: rgba(255,107,107,0.3)">
@@ -534,7 +572,7 @@ img { max-width: 100%; display: block; }
         <h3 class="card-title">iCloud, Siri &amp; a Final Keynote</h3>
         <p class="card-desc">iCloud is unveiled at WWDC — Jobs' final keynote appearance. Siri introduces voice-based AI to millions. On October 5, Steve Jobs passes away at age 56, leaving behind a legacy that changed the world.</p>
         <span class="card-tag">Legacy</span>
-        <a class="video-badge" href="#videos" aria-label="Watch related video"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
+        <a class="video-badge" href="#videos" data-video-target="video-29" aria-label="Watch WWDC 2011 keynote"><svg viewBox="0 0 12 12" width="10" height="10"><polygon points="3,1 10,6 3,11" fill="currentColor"/></svg> Video</a>
       </div>
     </article>
   </div>
@@ -972,42 +1010,42 @@ img { max-width: 100%; display: block; }
 
   /* ========== Video Archive — Build with safe DOM methods ========== */
   var videos = [
-    { date: 'Jan 24, 1984', title: 'Macintosh Introduction', desc: 'Apple Shareholders Meeting \u2014 the original Macintosh is unveiled to the world.', cat: 'keynote' },
-    { date: 'May 16, 1997', title: 'WWDC 1997 \u2014 Return to Apple', desc: 'Jobs fields tough questions from developers, famously discussing focus and strategy.', cat: 'keynote' },
-    { date: 'Aug 6, 1997', title: 'Macworld Boston \u2014 Think Different', desc: 'The debut of one of the most iconic advertising campaigns in history.', cat: 'keynote' },
-    { date: 'Jan 8, 1998', title: 'Macworld SF \u2014 iMac Announcement', desc: 'The translucent, colorful iMac is revealed, redefining computer design.', cat: 'keynote' },
-    { date: 'Jan 5, 1999', title: 'Macworld SF \u2014 Power Mac G3, iMac Colors', desc: 'New Power Mac G3 and the full spectrum of iMac colors are introduced.', cat: 'keynote' },
-    { date: 'Jul 21, 1999', title: 'Macworld NY \u2014 iBook Introduction', desc: 'The consumer laptop arrives in candy-colored translucent shells.', cat: 'keynote' },
-    { date: 'Jan 5, 2000', title: 'Macworld SF \u2014 Mac OS X Preview', desc: 'The first public preview of Mac OS X and the famous "One more thing\u2026" format.', cat: 'keynote' },
-    { date: 'Jan 9, 2001', title: 'Macworld SF \u2014 iTunes & PowerBook Titanium', desc: 'iTunes is introduced as the digital hub strategy takes shape.', cat: 'keynote' },
-    { date: 'May 21, 2001', title: 'Apple Retail Store Opening', desc: 'The first Apple Store opens in Tysons Corner, Virginia \u2014 retail reimagined.', cat: 'keynote' },
-    { date: 'Oct 23, 2001', title: 'iPod Introduction', desc: '"1,000 songs in your pocket" \u2014 the device that changed the music industry.', cat: 'keynote' },
-    { date: 'Jan 7, 2003', title: 'Macworld SF \u2014 Safari & PowerBook 17"', desc: 'Apple launches its own browser and the largest laptop screen on the market.', cat: 'keynote' },
-    { date: 'Apr 28, 2003', title: 'iTunes Music Store Launch', desc: 'Legal digital music downloads at 99 cents each. One million songs sold in the first week.', cat: 'keynote' },
-    { date: 'Jan 6, 2004', title: 'Macworld SF \u2014 iPod mini & GarageBand', desc: 'The iPod mini brings digital music to the masses; GarageBand makes everyone a musician.', cat: 'keynote' },
-    { date: 'Jan 11, 2005', title: 'Macworld SF \u2014 iPod shuffle & Mac mini', desc: 'Life is random \u2014 the screenless iPod shuffle and the affordable Mac mini debut.', cat: 'keynote' },
-    { date: 'Jun 6, 2005', title: 'WWDC 2005 \u2014 Intel Transition', desc: 'A historic announcement: Apple will move the Mac to Intel processors.', cat: 'keynote' },
-    { date: 'Jan 10, 2006', title: 'Macworld SF \u2014 MacBook Pro & Intel iMac', desc: 'The first Intel-based Macs arrive, delivering dramatically improved performance.', cat: 'keynote' },
-    { date: 'Aug 7, 2006', title: 'WWDC 2006 \u2014 Mac Pro & Leopard Preview', desc: 'The Mac Pro workstation and a preview of Mac OS X Leopard are revealed.', cat: 'keynote' },
-    { date: 'Jan 9, 2007', title: 'Macworld SF \u2014 iPhone Introduction', desc: '"Today Apple is going to reinvent the phone." The keynote that changed everything.', cat: 'keynote' },
-    { date: 'Jun 11, 2007', title: 'WWDC 2007 \u2014 Safari for Windows', desc: 'Apple brings Safari to Windows, expanding its web browser reach.', cat: 'keynote' },
-    { date: 'Sep 5, 2007', title: 'The Beat Goes On', desc: 'iPod touch unveiled alongside the iPhone price drop announcement.', cat: 'keynote' },
-    { date: 'Jan 15, 2008', title: 'Macworld SF \u2014 MacBook Air', desc: "Jobs pulls the world's thinnest laptop from a manila envelope.", cat: 'keynote' },
-    { date: 'Jun 9, 2008', title: 'WWDC 2008 \u2014 iPhone 3G & App Store', desc: 'The App Store is announced, creating an entirely new software ecosystem.', cat: 'keynote' },
-    { date: 'Sep 9, 2008', title: "Let's Rock", desc: 'iPod nano 4th generation with accelerometer and the Genius feature.', cat: 'keynote' },
-    { date: 'Jun 8, 2009', title: 'WWDC 2009 \u2014 iPhone 3GS', desc: 'The "S" stands for speed \u2014 plus Snow Leopard for the Mac.', cat: 'keynote' },
-    { date: 'Sep 9, 2009', title: "It's Only Rock and Roll", desc: 'iPod nano 5th gen with video camera and built-in speaker.', cat: 'keynote' },
-    { date: 'Jan 27, 2010', title: 'iPad Introduction', desc: '"A magical and revolutionary product at an unbelievable price."', cat: 'keynote' },
-    { date: 'Jun 7, 2010', title: 'WWDC 2010 \u2014 iPhone 4', desc: 'The Retina display and all-new glass-and-steel design debuts.', cat: 'keynote' },
-    { date: 'Sep 1, 2010', title: 'Apple Music Event', desc: 'iPod nano 6th gen with multi-touch and the redesigned Apple TV.', cat: 'keynote' },
-    { date: 'Mar 2, 2011', title: 'iPad 2 Introduction', desc: 'Thinner, lighter, with cameras \u2014 and Smart Cover.', cat: 'keynote' },
-    { date: 'Jun 6, 2011', title: 'WWDC 2011 \u2014 iCloud, iOS 5, OS X Lion', desc: "Jobs' final keynote. iCloud ushers in the post-PC era.", cat: 'keynote' },
-    { date: 'Jun 12, 2005', title: 'Stanford Commencement Speech', desc: '"Stay Hungry. Stay Foolish." \u2014 one of the most celebrated speeches of all time.', cat: 'speech' },
-    { date: 'May 30, 2007', title: 'D5 Conference \u2014 Jobs & Gates', desc: 'A historic joint interview with Walt Mossberg featuring both Steve Jobs and Bill Gates.', cat: 'interview' },
-    { date: 'Jun 1, 2010', title: 'D8 Conference \u2014 Final Major Interview', desc: "Jobs' last major public interview with Walt Mossberg and Kara Swisher.", cat: 'interview' },
-    { date: '1995', title: 'The Lost Interview', desc: 'A 70-minute interview with Robert X. Cringely for PBS, lost for years and rediscovered in 2012.', cat: 'interview' },
-    { date: '2011', title: 'One Last Thing (PBS)', desc: 'PBS documentary exploring the life, mind, and legacy of Steve Jobs.', cat: 'documentary' },
-    { date: '2015', title: 'The Man in the Machine', desc: "Alex Gibney's documentary examining Jobs' impact and contradictions.", cat: 'documentary' }
+    { id: 'video-0', date: 'Jan 24, 1984', title: 'Macintosh Introduction', desc: 'Apple Shareholders Meeting \u2014 the original Macintosh is unveiled to the world.', cat: 'keynote', url: 'https://www.youtube.com/embed/2B-XwPjn9YY' },
+    { id: 'video-1', date: 'May 16, 1997', title: 'WWDC 1997 \u2014 Return to Apple', desc: 'Jobs fields tough questions from developers, famously discussing focus and strategy.', cat: 'keynote', url: 'https://www.youtube.com/embed/6iACK-LNnzM' },
+    { id: 'video-2', date: 'Aug 6, 1997', title: 'Macworld Boston \u2014 Think Different', desc: 'The debut of one of the most iconic advertising campaigns in history.', cat: 'keynote', url: 'https://www.youtube.com/embed/Sq_2CRGA6uQ' },
+    { id: 'video-3', date: 'Jan 8, 1998', title: 'Macworld SF \u2014 iMac Announcement', desc: 'The translucent, colorful iMac is revealed, redefining computer design.', cat: 'keynote', url: 'https://www.youtube.com/embed/oxwmF0OJ0vg' },
+    { id: 'video-4', date: 'Jan 5, 1999', title: 'Macworld SF \u2014 Power Mac G3, iMac Colors', desc: 'New Power Mac G3 and the full spectrum of iMac colors are introduced.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+macworld+1999+power+mac+g3+imac+colors' },
+    { id: 'video-5', date: 'Jul 21, 1999', title: 'Macworld NY \u2014 iBook Introduction', desc: 'The consumer laptop arrives in candy-colored translucent shells.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+macworld+1999+ibook+introduction' },
+    { id: 'video-6', date: 'Jan 5, 2000', title: 'Macworld SF \u2014 Mac OS X Preview', desc: 'The first public preview of Mac OS X and the famous "One more thing\u2026" format.', cat: 'keynote', url: 'https://www.youtube.com/embed/Ko4V3G4NqII' },
+    { id: 'video-7', date: 'Jan 9, 2001', title: 'Macworld SF \u2014 iTunes & PowerBook Titanium', desc: 'iTunes is introduced as the digital hub strategy takes shape.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+macworld+2001+itunes+powerbook+titanium' },
+    { id: 'video-8', date: 'May 21, 2001', title: 'Apple Retail Store Opening', desc: 'The first Apple Store opens in Tysons Corner, Virginia \u2014 retail reimagined.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+apple+store+opening+2001' },
+    { id: 'video-9', date: 'Oct 23, 2001', title: 'iPod Introduction', desc: '"1,000 songs in your pocket" \u2014 the device that changed the music industry.', cat: 'keynote', url: 'https://www.youtube.com/embed/kN0SVBCJqLs' },
+    { id: 'video-10', date: 'Jan 7, 2003', title: 'Macworld SF \u2014 Safari & PowerBook 17"', desc: 'Apple launches its own browser and the largest laptop screen on the market.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+macworld+2003+safari+powerbook+17' },
+    { id: 'video-11', date: 'Apr 28, 2003', title: 'iTunes Music Store Launch', desc: 'Legal digital music downloads at 99 cents each. One million songs sold in the first week.', cat: 'keynote', url: 'https://www.youtube.com/embed/p1UsBCa2wWo' },
+    { id: 'video-12', date: 'Jan 6, 2004', title: 'Macworld SF \u2014 iPod mini & GarageBand', desc: 'The iPod mini brings digital music to the masses; GarageBand makes everyone a musician.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+macworld+2004+ipod+mini+garageband+keynote' },
+    { id: 'video-13', date: 'Jan 11, 2005', title: 'Macworld SF \u2014 iPod shuffle & Mac mini', desc: 'Life is random \u2014 the screenless iPod shuffle and the affordable Mac mini debut.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+macworld+2005+ipod+shuffle+mac+mini+keynote' },
+    { id: 'video-14', date: 'Jun 6, 2005', title: 'WWDC 2005 \u2014 Intel Transition', desc: 'A historic announcement: Apple will move the Mac to Intel processors.', cat: 'keynote', url: 'https://www.youtube.com/embed/ghdTqnYnFyg' },
+    { id: 'video-15', date: 'Jan 10, 2006', title: 'Macworld SF \u2014 MacBook Pro & Intel iMac', desc: 'The first Intel-based Macs arrive, delivering dramatically improved performance.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+macworld+2006+macbook+pro+intel+imac+keynote' },
+    { id: 'video-16', date: 'Aug 7, 2006', title: 'WWDC 2006 \u2014 Mac Pro & Leopard Preview', desc: 'The Mac Pro workstation and a preview of Mac OS X Leopard are revealed.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+wwdc+2006+mac+pro+leopard+preview' },
+    { id: 'video-17', date: 'Jan 9, 2007', title: 'Macworld SF \u2014 iPhone Introduction', desc: '"Today Apple is going to reinvent the phone." The keynote that changed everything.', cat: 'keynote', url: 'https://www.youtube.com/embed/VQKMoT-6XSg' },
+    { id: 'video-18', date: 'Jun 11, 2007', title: 'WWDC 2007 \u2014 Safari for Windows', desc: 'Apple brings Safari to Windows, expanding its web browser reach.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+wwdc+2007+safari+windows+keynote' },
+    { id: 'video-19', date: 'Sep 5, 2007', title: 'The Beat Goes On', desc: 'iPod touch unveiled alongside the iPhone price drop announcement.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+the+beat+goes+on+2007+ipod+touch' },
+    { id: 'video-20', date: 'Jan 15, 2008', title: 'Macworld SF \u2014 MacBook Air', desc: "Jobs pulls the world's thinnest laptop from a manila envelope.", cat: 'keynote', url: 'https://www.youtube.com/embed/OIV6peKMj9M' },
+    { id: 'video-21', date: 'Jun 9, 2008', title: 'WWDC 2008 \u2014 iPhone 3G & App Store', desc: 'The App Store is announced, creating an entirely new software ecosystem.', cat: 'keynote', url: 'https://www.youtube.com/embed/xo9cKe_Fch8' },
+    { id: 'video-22', date: 'Sep 9, 2008', title: "Let's Rock", desc: 'iPod nano 4th generation with accelerometer and the Genius feature.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+lets+rock+2008+ipod+nano+keynote' },
+    { id: 'video-23', date: 'Jun 8, 2009', title: 'WWDC 2009 \u2014 iPhone 3GS', desc: 'The "S" stands for speed \u2014 plus Snow Leopard for the Mac.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+wwdc+2009+iphone+3gs+keynote' },
+    { id: 'video-24', date: 'Sep 9, 2009', title: "It's Only Rock and Roll", desc: 'iPod nano 5th gen with video camera and built-in speaker.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+rock+and+roll+2009+ipod+nano+keynote' },
+    { id: 'video-25', date: 'Jan 27, 2010', title: 'iPad Introduction', desc: '"A magical and revolutionary product at an unbelievable price."', cat: 'keynote', url: 'https://www.youtube.com/embed/OBhYzZ3s398' },
+    { id: 'video-26', date: 'Jun 7, 2010', title: 'WWDC 2010 \u2014 iPhone 4', desc: 'The Retina display and all-new glass-and-steel design debuts.', cat: 'keynote', url: 'https://www.youtube.com/embed/z__jxoczNWc' },
+    { id: 'video-27', date: 'Sep 1, 2010', title: 'Apple Music Event', desc: 'iPod nano 6th gen with multi-touch and the redesigned Apple TV.', cat: 'keynote', url: 'https://www.youtube.com/results?search_query=steve+jobs+apple+music+event+2010+ipod+nano+apple+tv' },
+    { id: 'video-28', date: 'Mar 2, 2011', title: 'iPad 2 Introduction', desc: 'Thinner, lighter, with cameras \u2014 and Smart Cover.', cat: 'keynote', url: 'https://www.youtube.com/embed/HGZB0HGMkQo' },
+    { id: 'video-29', date: 'Jun 6, 2011', title: 'WWDC 2011 \u2014 iCloud, iOS 5, OS X Lion', desc: "Jobs' final keynote. iCloud ushers in the post-PC era.", cat: 'keynote', url: 'https://www.youtube.com/embed/G-0UVS2Otpg' },
+    { id: 'video-30', date: 'Jun 12, 2005', title: 'Stanford Commencement Speech', desc: '"Stay Hungry. Stay Foolish." \u2014 one of the most celebrated speeches of all time.', cat: 'speech', url: 'https://www.youtube.com/embed/UF8uR6Z6KLc' },
+    { id: 'video-31', date: 'May 30, 2007', title: 'D5 Conference \u2014 Jobs & Gates', desc: 'A historic joint interview with Walt Mossberg featuring both Steve Jobs and Bill Gates.', cat: 'interview', url: 'https://www.youtube.com/embed/wvhW8cp15tk' },
+    { id: 'video-32', date: 'Jun 1, 2010', title: 'D8 Conference \u2014 Final Major Interview', desc: "Jobs' last major public interview with Walt Mossberg and Kara Swisher.", cat: 'interview', url: 'https://www.youtube.com/embed/a0AZLPqjpkg' },
+    { id: 'video-33', date: '1995', title: 'The Lost Interview', desc: 'A 70-minute interview with Robert X. Cringely for PBS, lost for years and rediscovered in 2012.', cat: 'interview', url: 'https://www.youtube.com/embed/TlIbRDQvAus' },
+    { id: 'video-34', date: '2011', title: 'One Last Thing (PBS)', desc: 'PBS documentary exploring the life, mind, and legacy of Steve Jobs.', cat: 'documentary', url: 'https://www.youtube.com/results?search_query=steve+jobs+one+last+thing+pbs+documentary+2011' },
+    { id: 'video-35', date: '2015', title: 'The Man in the Machine', desc: "Alex Gibney's documentary examining Jobs' impact and contradictions.", cat: 'documentary', url: 'https://www.youtube.com/results?search_query=steve+jobs+man+in+the+machine+alex+gibney+documentary' }
   ];
 
   var videoGrid = document.getElementById('videoGrid');
@@ -1017,6 +1055,15 @@ img { max-width: 100%; display: block; }
     card.className = 'video-card reveal';
     card.setAttribute('data-category', v.cat);
     card.setAttribute('role', 'article');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', 'Play: ' + v.title);
+    card.id = v.id;
+
+    // Click to open video modal
+    card.addEventListener('click', function() { openVideoModal(v); });
+    card.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVideoModal(v); }
+    });
 
     // Thumbnail
     var thumb = document.createElement('div');
@@ -1082,6 +1129,103 @@ img { max-width: 100%; display: block; }
           card.style.display = 'none';
         }
       });
+    });
+  });
+
+  /* ========== Video Modal ========== */
+  var modalOverlay = document.getElementById('videoModal');
+  var modalPlayer = document.getElementById('videoModalPlayer');
+  var modalDate = document.getElementById('videoModalDate');
+  var modalTitle = document.getElementById('videoModalTitle');
+  var modalDesc = document.getElementById('videoModalDesc');
+  var modalCloseBtn = modalOverlay.querySelector('.video-modal-close');
+  var previouslyFocusedElement = null;
+  var savedScrollY = 0;
+
+  function openVideoModal(video) {
+    previouslyFocusedElement = document.activeElement;
+    modalDate.textContent = video.date;
+    modalTitle.textContent = video.title;
+    modalDesc.textContent = video.desc;
+
+    var url = video.url;
+    if (url.indexOf('/embed/') !== -1) {
+      var iframe = document.createElement('iframe');
+      iframe.setAttribute('src', url + '?autoplay=1&rel=0&modestbranding=1');
+      iframe.setAttribute('title', video.title);
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+      iframe.setAttribute('allowfullscreen', '');
+      modalPlayer.appendChild(iframe);
+    } else {
+      var fallback = document.createElement('div');
+      fallback.className = 'video-modal-fallback';
+      var fallbackText = document.createElement('div');
+      fallbackText.className = 'video-modal-fallback-text';
+      fallbackText.textContent = 'This video opens on YouTube';
+      var watchLink = document.createElement('a');
+      watchLink.className = 'video-modal-external-link';
+      watchLink.href = url;
+      watchLink.target = '_blank';
+      watchLink.rel = 'noopener noreferrer';
+      watchLink.textContent = 'Watch on YouTube \u2192';
+      fallback.appendChild(fallbackText);
+      fallback.appendChild(watchLink);
+      modalPlayer.appendChild(fallback);
+    }
+
+    modalOverlay.classList.add('active');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+    savedScrollY = window.scrollY;
+    document.body.style.position = 'fixed';
+    document.body.style.top = '-' + savedScrollY + 'px';
+    document.body.style.width = '100%';
+    setTimeout(function() { modalCloseBtn.focus(); }, 100);
+  }
+
+  function closeVideoModal() {
+    modalOverlay.classList.remove('active');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+    while (modalPlayer.firstChild) { modalPlayer.removeChild(modalPlayer.firstChild); }
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, savedScrollY);
+    if (previouslyFocusedElement) { previouslyFocusedElement.focus(); previouslyFocusedElement = null; }
+  }
+
+  modalCloseBtn.addEventListener('click', closeVideoModal);
+  modalOverlay.addEventListener('click', function(e) { if (e.target === modalOverlay) closeVideoModal(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeVideoModal(); });
+
+  // Focus trap
+  modalOverlay.addEventListener('keydown', function(e) {
+    if (e.key !== 'Tab') return;
+    var focusable = modalOverlay.querySelectorAll('button, [href], iframe, [tabindex]:not([tabindex="-1"])');
+    if (focusable.length === 0) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey) { if (document.activeElement === first) { e.preventDefault(); last.focus(); } }
+    else { if (document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  });
+
+  /* ========== Timeline Video Badge Handlers ========== */
+  var videoLookup = {};
+  videos.forEach(function(v) { videoLookup[v.id] = v; });
+
+  document.querySelectorAll('.video-badge[data-video-target]').forEach(function(badge) {
+    badge.addEventListener('click', function(e) {
+      e.preventDefault();
+      var targetId = badge.getAttribute('data-video-target');
+      var targetCard = document.getElementById(targetId);
+      var targetVideo = videoLookup[targetId];
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function() {
+          document.querySelectorAll('.video-card.highlighted').forEach(function(c) { c.classList.remove('highlighted'); });
+          targetCard.classList.add('highlighted');
+          if (targetVideo) { setTimeout(function() { openVideoModal(targetVideo); }, 800); }
+        }, 600);
+      }
     });
   });
 
